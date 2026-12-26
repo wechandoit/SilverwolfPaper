@@ -5,7 +5,7 @@ Subject: [PATCH] Pluto - Avoid excessive calls to Enum#values
 
 
 diff --git a/net/minecraft/core/Direction.java b/net/minecraft/core/Direction.java
-index 9524e0a192b9ca677db6870efef4e33882882834..13e100afdd36b2b06e4ad949baca386772110b21 100644
+index 5921b3f536685fe73b33495a1ce5cb906582a2b9..599471a30f44c2c8675c01264e874d9897f40677 100644
 --- a/net/minecraft/core/Direction.java
 +++ b/net/minecraft/core/Direction.java
 @@ -56,7 +56,7 @@ public enum Direction implements Directional, StringRepresentable, ca.spottedlea
@@ -18,11 +18,11 @@ index 9524e0a192b9ca677db6870efef4e33882882834..13e100afdd36b2b06e4ad949baca3867
      private static final Direction[] BY_2D_DATA = Arrays.stream(VALUES)
          .filter(d -> d.getAxis().isHorizontal())
 diff --git a/net/minecraft/world/level/redstone/DefaultRedstoneWireEvaluator.java b/net/minecraft/world/level/redstone/DefaultRedstoneWireEvaluator.java
-index 9027dfa971e3d3b83d4647691e3332f1e851c760..1ab380fc852cf16241ea2fadad4b8f132861d888 100644
+index cbafeae62ff337e90e7d248f8898001e36e4427c..25f97be436e2c54cbb365edbd563b4eb3116f997 100644
 --- a/net/minecraft/world/level/redstone/DefaultRedstoneWireEvaluator.java
 +++ b/net/minecraft/world/level/redstone/DefaultRedstoneWireEvaluator.java
 @@ -34,7 +34,7 @@ public class DefaultRedstoneWireEvaluator extends RedstoneWireEvaluator {
-             Set<BlockPos> toUpdate = Sets.newHashSet();
+             Set<BlockPos> toUpdate = new HashSet<>();
              toUpdate.add(pos);
  
 -            for (Direction direction : Direction.values()) {

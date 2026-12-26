@@ -5,10 +5,10 @@ Subject: [PATCH] Lithium: redstone wire optimizations
 
 
 diff --git a/net/minecraft/world/level/block/RedstoneWireBlock.java b/net/minecraft/world/level/block/RedstoneWireBlock.java
-index ede64a0afbcdc41e60c3f2f5917c89f09b888433..b333434bf3529658a559913b01366298f309e970 100644
+index d9e134ddfb5c8f7443ebcb6e82d165b658a37a3e..848b00d15f9eb17adc8224f29787f08f59be0d11 100644
 --- a/net/minecraft/world/level/block/RedstoneWireBlock.java
 +++ b/net/minecraft/world/level/block/RedstoneWireBlock.java
-@@ -29,12 +29,7 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+@@ -26,12 +26,7 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
  import net.minecraft.world.level.block.state.properties.EnumProperty;
  import net.minecraft.world.level.block.state.properties.IntegerProperty;
  import net.minecraft.world.level.block.state.properties.RedstoneSide;
@@ -22,7 +22,7 @@ index ede64a0afbcdc41e60c3f2f5917c89f09b888433..b333434bf3529658a559913b01366298
  import net.minecraft.world.phys.BlockHitResult;
  import net.minecraft.world.phys.shapes.CollisionContext;
  import net.minecraft.world.phys.shapes.Shapes;
-@@ -327,10 +322,7 @@ public class RedstoneWireBlock extends Block {
+@@ -324,10 +319,7 @@ public class RedstoneWireBlock extends Block {
      }
  
      public int getBlockSignal(final Level level, final BlockPos pos) {

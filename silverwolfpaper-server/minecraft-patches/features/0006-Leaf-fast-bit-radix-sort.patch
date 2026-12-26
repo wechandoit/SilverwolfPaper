@@ -5,10 +5,10 @@ Subject: [PATCH] Leaf: fast bit radix sort
 
 
 diff --git a/net/minecraft/server/level/ServerLevel.java b/net/minecraft/server/level/ServerLevel.java
-index 2d543081a0cae216d35ebb34bda9f48abd706389..83816233273836943bccf7bc25eeec361520ac3e 100644
+index 95901b178b7d5a353b688ae8638784ba73ce5c79..8df47324f2397db0811ddb719e076fffa1c08d89 100644
 --- a/net/minecraft/server/level/ServerLevel.java
 +++ b/net/minecraft/server/level/ServerLevel.java
-@@ -1014,6 +1014,7 @@ public class ServerLevel extends Level implements WorldGenLevel, ServerEntityGet
+@@ -1012,6 +1012,7 @@ public class ServerLevel extends Level implements WorldGenLevel, ServerEntityGet
      }
  
      // Paper start - optimise random ticking

@@ -5,10 +5,10 @@ Subject: [PATCH] Make Enderchests 6 rows
 
 
 diff --git a/src/main/java/org/bukkit/craftbukkit/inventory/CraftContainer.java b/src/main/java/org/bukkit/craftbukkit/inventory/CraftContainer.java
-index 2f41a92465b9da28e026297cc3528898bb1c8412..694bd9bf0ad440e3508ae39bf0146917edeaa3a2 100644
+index 746143a3cfdccabb302b510663d358efb9102470..9ad63e137dac05fadd8e7a7eb6651e99877dff99 100644
 --- a/src/main/java/org/bukkit/craftbukkit/inventory/CraftContainer.java
 +++ b/src/main/java/org/bukkit/craftbukkit/inventory/CraftContainer.java
-@@ -147,10 +147,13 @@ public class CraftContainer extends AbstractContainerMenu {
+@@ -146,10 +146,13 @@ public class CraftContainer extends AbstractContainerMenu {
                  break; // TODO: This should be an error?
              case PLAYER:
              case CHEST:

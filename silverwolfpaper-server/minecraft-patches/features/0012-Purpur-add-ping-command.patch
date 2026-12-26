@@ -1,18 +1,19 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: wechandoit <ethanchan7981@gmail.com>
-Date: Sun, 18 Oct 2026 00:14:59 -0400
+Date: Fri, 25 Dec 2026 21:49:37 -0500
 Subject: [PATCH] Purpur: add ping command
 
 
 diff --git a/net/minecraft/commands/CommandSourceStack.java b/net/minecraft/commands/CommandSourceStack.java
-index 7cbcc8865893ea4f7fae8da13f534c65fcdcd216..da85a9784ddbd871fcfc4251ad38b12a19d5fbd3 100644
+index ad0073098d0a5923989228fd092b9e5c82d43a3a..1f5e7a571cae18372eb7a1f62de9154f2646a930 100644
 --- a/net/minecraft/commands/CommandSourceStack.java
 +++ b/net/minecraft/commands/CommandSourceStack.java
-@@ -520,6 +520,30 @@ public class CommandSourceStack implements SharedSuggestionProvider, ExecutionCo
+@@ -513,6 +513,31 @@ public class CommandSourceStack implements ExecutionCommandSource<CommandSourceS
              }
          }
      }
 +    
++
 +    // SW: Purpur start - Purpur config files
 +    public void sendSuccess(@Nullable String message) {
 +        sendSuccess(message, false);
@@ -20,8 +21,8 @@ index 7cbcc8865893ea4f7fae8da13f534c65fcdcd216..da85a9784ddbd871fcfc4251ad38b12a
 +
 +    public void sendSuccess(@Nullable String message, boolean broadcastToOps) {
 +        if (message == null) {
-+                return;
-+            }
++            return;
++        }
 +        sendSuccess(net.kyori.adventure.text.minimessage.MiniMessage.miniMessage().deserialize(message), broadcastToOps);
 +    }
 +
@@ -31,22 +32,22 @@ index 7cbcc8865893ea4f7fae8da13f534c65fcdcd216..da85a9784ddbd871fcfc4251ad38b12a
 +
 +    public void sendSuccess(net.kyori.adventure.text.@Nullable Component message, boolean broadcastToOps) {
 +        if (message == null) {
-+                return;
-+            }
++            return;
++        }
 +        sendSuccess(() -> io.papermc.paper.adventure.PaperAdventure.asVanilla(message), broadcastToOps);
 +    }
 +    // SW: Purpur end - Purpur config files
  
      public void sendSuccess(final Supplier<Component> messageSupplier, final boolean broadcast) {
-         boolean shouldSendSystemMessage = this.source.acceptsSuccess() && !this.silent;
+         sendSuccess(this.server, this.source, this.silent, this::getDisplayName, messageSupplier, broadcast);
 diff --git a/net/minecraft/commands/Commands.java b/net/minecraft/commands/Commands.java
-index d9acbf61ecd3d2800402880dd5d4d92239b01223..dbe5c3ea8f0884ec8471398fba67f8a49dbd1678 100644
+index b657a1c1ca3c0a7fcc05f4460daf51765cb347cd..25e0cdd7787cf0413fcec882f8a624d6335cfbae 100644
 --- a/net/minecraft/commands/Commands.java
 +++ b/net/minecraft/commands/Commands.java
-@@ -44,100 +44,7 @@ import net.minecraft.network.chat.MutableComponent;
- import net.minecraft.network.protocol.game.ClientboundCommandsPacket;
- import net.minecraft.resources.Identifier;
- import net.minecraft.resources.ResourceKey;
+@@ -23,101 +23,7 @@ import net.minecraft.network.chat.ComponentUtils;
+ import net.minecraft.network.chat.HoverEvent;
+ import net.minecraft.network.chat.MutableComponent;
+ import net.minecraft.resources.RegistryDataLoader;
 -import net.minecraft.server.commands.AdvancementCommands;
 -import net.minecraft.server.commands.AttributeCommand;
 -import net.minecraft.server.commands.BanIpCommands;
@@ -70,6 +71,7 @@ index d9acbf61ecd3d2800402880dd5d4d92239b01223..dbe5c3ea8f0884ec8471398fba67f8a4
 -import net.minecraft.server.commands.EffectCommands;
 -import net.minecraft.server.commands.EmoteCommands;
 -import net.minecraft.server.commands.EnchantCommand;
+-import net.minecraft.server.commands.EnvironmentAttributeCommand;
 -import net.minecraft.server.commands.ExecuteCommand;
 -import net.minecraft.server.commands.ExperienceCommand;
 -import net.minecraft.server.commands.FetchProfileCommand;
@@ -145,17 +147,17 @@ index d9acbf61ecd3d2800402880dd5d4d92239b01223..dbe5c3ea8f0884ec8471398fba67f8a4
  import net.minecraft.server.commands.data.DataCommands;
  import net.minecraft.server.commands.item.ItemCommands;
  import net.minecraft.server.level.ServerPlayer;
-@@ -234,6 +141,7 @@ public class Commands {
-         ParticleCommand.register(this.dispatcher, context);
-         PlaceCommand.register(this.dispatcher, context);
-         PlaySoundCommand.register(this.dispatcher);
-+        PingCommand.register(this.dispatcher);
-         PostEffectCommand.register(this.dispatcher);
-         RandomCommand.register(this.dispatcher);
-         ReloadCommand.register(this.dispatcher);
+@@ -217,6 +123,7 @@ public class Commands {
+         MsgCommand.register(dispatcher);
+         SwingCommand.register(dispatcher);
+         ParticleCommand.register(dispatcher);
++        PingCommand.register(dispatcher);
+         PlaceCommand.register(dispatcher);
+         PlaySoundCommand.register(dispatcher);
+         PostEffectCommand.register(dispatcher);
 diff --git a/net/minecraft/server/commands/PingCommand.java b/net/minecraft/server/commands/PingCommand.java
 new file mode 100644
-index 0000000000000000000000000000000000000000..751bf52569bb0983752d273b7f866753659ac4d4
+index 0000000000000000000000000000000000000000..f25d99b43612ffa5354cdd3dfe6f967ed23d2f1c
 --- /dev/null
 +++ b/net/minecraft/server/commands/PingCommand.java
 @@ -0,0 +1,36 @@
@@ -176,20 +178,20 @@ index 0000000000000000000000000000000000000000..751bf52569bb0983752d273b7f866753
 +public class PingCommand {
 +    public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
 +            dispatcher.register(Commands.literal("ping")
-+                .requires((listener) -> listener.hasPermission(Permissions.COMMANDS_GAMEMASTER, "bukkit.command.ping"))
-+                .executes((context) -> execute(context.getSource(), Collections.singleton(context.getSource().getPlayerOrException())))
-+                .then(Commands.argument("targets", EntityArgument.players())
-+                        .requires(listener -> listener.hasPermission(Permissions.COMMANDS_GAMEMASTER, "bukkit.command.ping.other"))
-+                        .executes((context) -> execute(context.getSource(), EntityArgument.getPlayers(context, "targets")))
-+                )
++                        .requires((listener) -> listener.hasPermission(Permissions.COMMANDS_GAMEMASTER, "bukkit.command.ping"))
++                        .executes((context) -> execute(context.getSource(), Collections.singleton(context.getSource().getPlayerOrException())))
++                        .then(Commands.argument("targets", EntityArgument.players())
++                                .requires(listener -> listener.hasPermission(Permissions.COMMANDS_GAMEMASTER, "bukkit.command.ping.other"))
++                                .executes((context) -> execute(context.getSource(), EntityArgument.getPlayers(context, "targets")))
++                        )
 +        );
 +    }
 +
 +    private static int execute(CommandSourceStack sender, Collection<ServerPlayer> targets) {
 +        for (ServerPlayer player : targets) {
-+            String output = String.format("<green>%s's ping is %sms", player.getGameProfile().name(), player.connection.latency());
-+            sender.sendSuccess(output, false);
-+        }
++                String output = String.format("<green>%s's ping is %sms", player.getGameProfile().name(), player.connection.latency());
++                sender.sendSuccess(output, false);
++            }
 +        return targets.size();
 +    }
 +}

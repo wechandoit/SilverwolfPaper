@@ -29,7 +29,7 @@ index 4df3a32faf85595372f4b250482d852c985ea3ab..c43f2cbe87f1a0d41efc9525ca770340
          this.activeChest = activeChest;
      }
 diff --git a/net/minecraft/world/level/block/EnderChestBlock.java b/net/minecraft/world/level/block/EnderChestBlock.java
-index 34e6bb7d246f065698def3b1f7a0d237f304f2aa..0a7a72be649387097cc84c19de56a1ea724d02ee 100644
+index 9eaaed6de5289d16fb15eab940b1b1c38fec8e21..448a9c113e324108b8e5147654bc6fbc0aa0285a 100644
 --- a/net/minecraft/world/level/block/EnderChestBlock.java
 +++ b/net/minecraft/world/level/block/EnderChestBlock.java
 @@ -81,9 +81,9 @@ public class EnderChestBlock extends AbstractChestBlock<EnderChestBlockEntity> i
