@@ -13,6 +13,7 @@ Apply patches with `./gradlew applyAllPatches` and then run a dev server with `.
 
 ### Small notes
 - If you need to change the `build.gradle.kts.patch` files, using `./gradlew rebuildAspaperSingleFilePatches` will automatically update all these patch files after modifications were made.
+- If you need to change files in `aspaper-server`, using `./gradlew ./gradlew rebuildAspaperServerPatches` will create .patch files for this directory.
 - The `core` and `api` modules refer to ASP's custom modules. They are not directly related to paper.
 
 For more information, refer to [PaperMC/paperweight-examples](https://github.com/PaperMC/paperweight-examples) and [PaperMC/Paper/CONTRIBUTING.md](https://github.com/PaperMC/Paper/blob/master/CONTRIBUTING.md). (The CONTRIBUTING.md also explains how to set up the development environment)

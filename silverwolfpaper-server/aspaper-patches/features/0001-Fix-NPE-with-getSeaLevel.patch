@@ -1,0 +1,59 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: wechandoit <ethanchan7981@gmail.com>
+Date: Sat, 26 Dec 2026 22:04:07 -0500
+Subject: [PATCH] Fix NPE with getSeaLevel()
+
+
+diff --git a/src/main/java/com/infernalsuite/asp/level/SlimeLevelGenerator.java b/src/main/java/com/infernalsuite/asp/level/SlimeLevelGenerator.java
+index 3399b5d36f01d8b68be7769c1b81fea10468114d..ef72c43cd4027eda3af00b1bb5741bfe586abb87 100644
+--- a/src/main/java/com/infernalsuite/asp/level/SlimeLevelGenerator.java
++++ b/src/main/java/com/infernalsuite/asp/level/SlimeLevelGenerator.java
+@@ -1,6 +1,7 @@
+ package com.infernalsuite.asp.level;
+ 
+ import com.infernalsuite.asp.api.world.properties.SlimeProperties;
++import com.infernalsuite.asp.api.world.properties.SlimePropertyMap;
+ import com.mojang.serialization.MapCodec;
+ import net.minecraft.core.Holder;
+ import net.minecraft.world.level.biome.*;
+@@ -13,11 +14,19 @@ import java.util.stream.Stream;
+ 
+ public class SlimeLevelGenerator extends FlatLevelSource {
+ 
++    private static final int DEFAULT_SEA_LEVEL = 63;
++
+     private final SlimeLevelInstance level;
++    private final SlimePropertyMap fallbackProperties;
+ 
+     public SlimeLevelGenerator(Holder<Biome> biome, SlimeLevelInstance level) {
++        this(biome, level, new SlimePropertyMap());
++    }
++
++    public SlimeLevelGenerator(Holder<Biome> biome, SlimeLevelInstance level, SlimePropertyMap fallbackProperties) {
+         super(new FlatLevelGeneratorSettings(Optional.empty(), biome, List.of()), getSource(biome));
+         this.level = level;
++        this.fallbackProperties = fallbackProperties != null ? fallbackProperties : new SlimePropertyMap();
+     }
+ 
+     private static BiomeSource getSource(Holder<Biome> biome) {
+@@ -41,6 +50,17 @@ public class SlimeLevelGenerator extends FlatLevelSource {
+ 
+     @Override
+     public int getSeaLevel() {
+-        return level.getSlimeInstance().getPropertyMap().getValue(SlimeProperties.SEA_LEVEL);
++        var slimeInstance = level.getSlimeInstance();
++        SlimePropertyMap properties = slimeInstance != null ? slimeInstance.getPropertyMap() : fallbackProperties;
++
++        if (properties == null) {
++            return DEFAULT_SEA_LEVEL;
++        }
++
++        try {
++            return properties.getValue(SlimeProperties.SEA_LEVEL);
++        } catch (NullPointerException | IllegalArgumentException e) {
++            return DEFAULT_SEA_LEVEL;
++        }
+     }
+-}
++}
+\ No newline at end of file
